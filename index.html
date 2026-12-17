@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#172d3a"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><link rel="icon" href="./icon-192.png">
+<title>Simulador hemodinámico</title>
+<style>
+:root{--ink:#19313f;--muted:#607681;--line:#dce5e9;--paper:#f3f6f7;--white:#fff;--red:#9d3440;--accent:#256477;--shadow:0 6px 24px #172f4010;--radius:14px}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #68a7bb;outline-offset:2px}button:disabled{opacity:.5;cursor:default}
+header{background:#172d3a;color:white;padding:18px max(20px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}.brandmark{width:42px;height:42px;display:grid;place-items:center;border:1px solid #ffffff37;border-radius:12px;background:#ffffff0b}
+h1{font-size:clamp(20px,2.1vw,27px);margin:0;font-weight:650;letter-spacing:-.03em}.sub{color:#c3d6df;font-size:13px;margin:2px 0 0}.header-actions{display:flex;gap:8px;flex-wrap:wrap}
+button,.button{border:1px solid #d6e0e4;background:white;border-radius:9px;padding:8px 13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;text-decoration:none}
+button:hover{background:#eaf1f3}header button{border-color:#ffffff30;color:#fff;background:#ffffff0b}header button:hover{background:#ffffff20}
+.page{max-width:1800px;margin:auto;padding:20px;display:grid;grid-template-columns:280px minmax(0,1fr);gap:20px;align-items:start}
+.panel,.workspace{background:white;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}.panel{padding:18px}.panel h2,.canvas-head h2{margin:0;font-size:17px;font-weight:700;letter-spacing:-.02em}
+.controls{display:grid;gap:19px}.section{border-bottom:1px solid var(--line);padding-bottom:18px}.section:last-child{border-bottom:0;padding-bottom:0}.field{display:grid;gap:5px;margin:12px 0 0}.field label,.lab{font-size:14px;font-weight:650;color:#354d5a}.inputwrap{display:flex;align-items:center;border:1px solid #cbd9de;border-radius:9px;overflow:hidden;background:#fff}.inputwrap:focus-within{border-color:#468ca1;box-shadow:0 0 0 2px #468ca122}.inputwrap input{width:100%;min-width:0;border:0;background:transparent;padding:9px 10px;outline:0;font-weight:650;font-variant-numeric:tabular-nums}.inputwrap span{padding:0 10px 0 0;font-size:13px;color:var(--muted);white-space:nowrap}.inputwrap:has(input:disabled){background:#f1f5f6}.inputwrap input:disabled{color:#657b85;opacity:1}.inputwrap:has(input[aria-invalid=true]){border-color:#b33840}
+.choice{display:grid;gap:8px;margin-top:12px}.choice label{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:9px;padding:10px;font-size:14px;font-weight:600;cursor:pointer}.choice label:has(input:checked){background:#eaf3f6;border-color:#76a2b1;color:#164e60}input[type=radio],input[type=checkbox]{accent-color:#256477;width:18px;height:18px;margin:0;flex:none}.helper{font-size:13px;color:var(--muted);margin:7px 0 0}.row{display:flex;gap:8px;align-items:center;justify-content:space-between}.stepper{display:flex;gap:3px;align-items:center}.stepper button{width:38px;min-height:38px;padding:0;font-size:21px}.stepper input{width:55px;text-align:center;border:1px solid #cbd9de;border-radius:8px;padding:8px;font-weight:700;font-variant-numeric:tabular-nums;appearance:textfield}.stepper input::-webkit-inner-spin-button{appearance:none}.switch{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;cursor:pointer}.examples{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}.examples button{font-size:13px;padding:8px;min-height:36px}.examples button:hover{border-color:#76a2b1}.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tools button{font-size:13px;padding:7px}.accent{background:#256477;color:white;border-color:#256477}.accent:hover{background:#194e60}
+.main{min-width:0;display:grid;gap:16px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.metric{padding:15px 16px;background:white;border:1px solid var(--line);border-radius:12px;min-width:0}.metric small{color:var(--muted);font-size:13px;font-weight:600;display:block}.metric strong{display:block;font-size:clamp(19px,2.3vw,30px);letter-spacing:-.035em;font-weight:680;line-height:1.3;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.metric span{color:var(--muted);font-size:12px}.metric:first-child{border-top:3px solid var(--red)}
+.canvas-head{padding:16px 18px;display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);flex-wrap:wrap}.canvas-head p{margin:3px 0 0;font-size:13px;color:var(--muted)}.zoom{display:flex;align-items:center;gap:6px}.zoom button{padding:6px;width:34px;min-height:34px;font-size:18px}.zoom button.fit{width:auto;font-size:13px;padding:5px 9px}.zoom span{font-size:13px;min-width:43px;text-align:center;color:var(--muted);font-variant-numeric:tabular-nums}
+.viewport{height:min(68vh,750px);min-height:430px;overflow:auto;position:relative;background:radial-gradient(circle,#9eb5bf31 0.7px,transparent 0.9px) 0 0/19px 19px,#f9fbfc;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.stage-size{position:relative;margin:0 auto}.stage{position:absolute;top:0;left:0;transform-origin:top left}.stage svg{position:absolute;inset:0;overflow:visible}.overlays{position:absolute;inset:0;pointer-events:none}.overlays>*{pointer-events:auto}.node-card{position:absolute;width:168px;background:white;border:1px solid #d3dfe4;border-radius:9px;box-shadow:0 2px 8px #1837440c;padding:7px 9px;display:grid;gap:4px;line-height:1.2;font-size:13px}
+.node-card .id{color:#793341;font-weight:750;font-size:13px;white-space:nowrap}.node-card .rad{display:flex;align-items:center;gap:5px;font-weight:600;justify-content:space-between}.node-card .rad input{width:72px;min-width:0;border:1px solid #bacbd2;background:#f8fafb;border-radius:6px;padding:5px 6px;font-size:15px;font-weight:650;appearance:textfield}.node-card .rad input[aria-invalid=true]{border:2px solid #b33840}.node-card .rad .unit{color:var(--muted);font-size:12px}.node-card .res{color:#435c67;font-size:12px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.branch{position:absolute;display:grid;text-align:center;gap:3px;z-index:2;transform:translate(-50%,-50%);width:53px;align-items:center;justify-items:center}.branch .branch-label{font-size:10px;font-weight:700;color:#5e7783;background:#f9fbfc;border-radius:5px;padding:1px 3px;position:absolute;top:-18px;white-space:nowrap}.branch input{border:1.5px solid #74939e;border-radius:9px;width:46px;height:37px;background:#fff;text-align:center;padding:5px 2px;font-weight:750;box-shadow:0 2px 8px #18374410;appearance:textfield}.branch input[aria-invalid=true]{border-color:#ba3e49}
+.terminal{position:absolute;transform:translateY(-50%);min-width:115px;max-width:140px;padding:7px 9px;background:#fff;border:1px solid #d5e0e4;border-radius:8px;box-shadow:0 2px 8px #1837440c;line-height:1.3;font-variant-numeric:tabular-nums}.terminal .tag{font-size:12px;color:#8f3543;font-weight:700;white-space:nowrap}.terminal .val{font-size:16px;font-weight:700}.terminal .unit{font-size:11px;color:var(--muted)}
+.pressure{position:absolute;width:126px;text-align:center;padding:9px 6px;background:#eff5f7;border:1px solid #b9d1da;border-radius:9px;font-size:13px;font-weight:650;transform:translateY(-50%);line-height:1.35}.pressure strong{display:block;font-size:20px;font-variant-numeric:tabular-nums;letter-spacing:-.03em}.pressure .unit{font-size:11px;color:var(--muted)}.pressure input{width:100%;text-align:center;border:1px solid #afc8d1;background:white;border-radius:6px;padding:5px 2px;font-weight:700;font-size:17px}.pressure input[aria-invalid=true]{border-color:#b33840}
+.reg-label{position:absolute;background:#eff5f7;padding:4px 10px;border:1px dashed #91afba;border-radius:7px;font-size:12px;color:#376979;text-align:center;white-space:nowrap;transform:translateX(-50%)}.legend{padding:11px 16px;border-top:1px solid var(--line);display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);align-items:center}.dot{display:inline-block;width:11px;height:11px;background:var(--red);border-radius:50%;margin-right:5px}.dash{display:inline-block;width:19px;border-top:2px dashed #81a6b3;margin-right:5px;vertical-align:middle}
+.notice{padding:11px 15px;border-radius:9px;background:#fff3e1;color:#7a4a14;border:1px solid #eed9b7;font-size:14px;display:none}.notice.on{display:block}.foot{font-size:13px;color:var(--muted);line-height:1.5}.mini{font-size:12px;color:var(--muted)}
+.particles{stroke-dasharray:1 26;stroke-linecap:round;animation:travel var(--duration,1s) linear infinite;animation-direction:var(--direction,normal);pointer-events:none}.paused .particles{animation-play-state:paused;opacity:0}.particles.still{opacity:0}@keyframes travel{to{stroke-dashoffset:-27}}
+dialog{max-width:min(520px,calc(100vw - 28px));width:100%;border:1px solid var(--line);border-radius:15px;padding:22px;box-shadow:0 15px 70px #142b4050;color:var(--ink)}dialog::backdrop{background:#10232f66}dialog h2{margin:0 0 8px;font-size:21px}dialog p,dialog li{font-size:14px}dialog .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}dialog ol{padding-left:23px}
+@media(min-width:1200px){.page{grid-template-columns:285px minmax(0,1fr);padding:24px;gap:22px}}
+@media(max-width:850px){.page{grid-template-columns:1fr;padding:12px;gap:12px}.panel{padding:15px}.controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.section{padding-bottom:12px}.section:nth-child(odd){padding-right:10px;border-right:1px solid var(--line)}.section:last-child{border-bottom:0}.metrics{gap:7px}.metric{padding:11px}.viewport{height:56vh;min-height:420px}.main{gap:10px}}
+@media(max-width:480px){header{padding:13px 15px}.brandmark{width:36px;height:36px}header .sub{display:none}.header-actions{width:100%;justify-content:flex-end}header button{font-size:13px;min-height:34px;padding:6px 10px}.controls{gap:12px}.panel h2{font-size:15px}.choice label{padding:8px;font-size:13px}.metric small{font-size:12px}.metrics{grid-template-columns:1fr 1fr}.metric strong{font-size:24px}.canvas-head{padding:12px}.canvas-head p{font-size:12px}.viewport{min-height:410px}.legend{gap:8px}.node-card .rad input,.branch input,.pressure input{font-size:16px}}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><div class="brandmark"><svg width="29" height="29" viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M5 20H15M15 20C23 20 19 9 29 9H35M15 20C23 20 19 31 29 31H35" stroke="#f59192" stroke-width="8" stroke-linecap="round"/><path d="M5 18H15M22 13Q25 7 34 7M22 25Q25 29 34 29" stroke="#ffd0c7" stroke-width="2" stroke-linecap="round" opacity=".8"/></svg></div><div><h1>Simulador hemodinámico</h1><p class="sub">Resistencia vascular · Ley de Poiseuille</p></div></div>
+<div class="header-actions"><button id="install">Instalar app</button><button id="settings">Ajustes</button><button id="help">Ayuda</button></div>
+</header>
+<div class="page">
+<aside class="panel controls">
+<section class="section"><h2>Estructura</h2><div class="row" style="margin-top:12px"><label for="depth" class="lab">Divisiones</label><div class="stepper"><button id="minus" aria-label="Quitar nivel">−</button><input id="depth" type="number" inputmode="numeric" min="0" max="5" step="1" value="0" aria-label="Niveles de división"><button id="plus" aria-label="Añadir nivel">+</button></div></div><p class="helper">0–5 niveles. Cada punto puede tener de 1 a 5 vasos hijos.</p></section>
+<section class="section"><h2>Condiciones del circuito</h2><div class="choice"><label><input type="radio" name="mode" value="f" checked> Flujo constante</label><label><input type="radio" name="mode" value="p"> ΔP constante</label></div>
+<div class="field"><label for="pi">Presión inicial · Pi</label><div class="inputwrap"><input id="pi" inputmode="decimal" type="text"><span>mmHg</span></div></div>
+<div class="field"><label for="fi">Flujo inicial · Fi</label><div class="inputwrap"><input id="fi" inputmode="decimal" type="text"><span>L/min</span></div></div>
+<p class="helper" id="mode-help"></p></section>
+<section class="section"><h2>Visualización</h2><label class="switch" style="margin-top:13px"><input id="animate" type="checkbox" checked> Animación del flujo</label><p class="helper">La velocidad de las partículas representa el flujo por unidad de área de forma esquemática.</p></section>
+<section class="section"><h2>Ejemplos</h2><div class="examples"><button data-example="1">Fig. 1 · Vaso</button><button data-example="2">Fig. 2 · Serie</button><button data-example="3">Fig. 3 · Paralelo</button><button data-example="4">Fig. 4 · Árbol</button></div><p class="helper">Cargar un ejemplo sustituye el circuito actual.</p></section>
+<section class="section" style="grid-column:1/-1"><h2>Circuito</h2><div class="tools" style="margin-top:10px"><button id="save">Exportar</button><button id="load">Importar</button><button id="reset" style="grid-column:1/-1">Restablecer</button><input type="file" id="file" accept=".json,application/json" hidden></div><p class="helper" id="save-state">Se conserva al cerrar la app en este dispositivo.</p></section>
+</aside>
+<main class="main">
+<div class="metrics" aria-label="Resultados globales">
+<div class="metric"><small>Resistencia total · Rt</small><strong id="rt">—</strong><span>mmHg·min/L</span></div>
+<div class="metric"><small>Flujo total · F</small><strong id="total">—</strong><span>L/min</span></div>
+<div class="metric"><small>Presión final · Pf</small><strong id="final">—</strong><span>mmHg</span></div>
+<div class="metric"><small>Caída de presión · ΔP</small><strong id="delta">—</strong><span>mmHg</span></div>
+</div>
+<div class="workspace"><div class="canvas-head"><div><h2>Circuito vascular</h2><p id="count"></p></div><div class="zoom"><button id="zoomin" aria-label="Acercar">+</button><span id="zoomval">100%</span><button id="zoomout" aria-label="Alejar">−</button><button class="fit" id="fit">Ajustar</button></div></div>
+<div class="viewport" id="viewport" tabindex="0" aria-label="Diagrama vascular desplazable"><div class="stage-size" id="stage-size"><div class="stage" id="stage"><svg id="vessels" aria-hidden="true"></svg><div class="overlays" id="overlays"></div></div></div></div>
+<div class="legend"><span><i class="dot"></i> Vaso sanguíneo</span><span>r: radio (mm) · R: resistencia (mmHg·min/L)</span><span id="reglegend" hidden><i class="dash"></i> Regulación de ΔP (simbólica)</span></div></div>
+<div class="notice" id="notice" role="status"></div>
+<div class="foot">Modelo didáctico de flujo estacionario: R = K/r⁴; F = ΔP/R. Todos los vasos terminales comparten Pf. El grosor visual se limita para mantener legible el circuito.</div>
+</main></div>
+<dialog id="settings-modal"><h2>Ajustes</h2><p>Constante de Poiseuille para todos los segmentos. Por defecto, K = 111,4, equivalente a una viscosidad de 3,5 mPa·s y una longitud de 10 cm.</p><div class="field"><label for="k">Constante K</label><div class="inputwrap"><input id="k" type="text" inputmode="decimal"><span>mmHg·min·mm⁴/L</span></div></div><p class="helper" id="k-error" aria-live="polite"></p><div class="actions"><button id="k-default">Valor por defecto</button><button id="k-done" class="accent">Aplicar</button></div></dialog>
+<dialog id="help-modal"><h2>Cómo utilizar el simulador</h2><ol><li>Indica los niveles de división del circuito. Un nivel crea un punto de ramificación tras cada vaso.</li><li>Cambia cada cuadro «Hijos» para elegir las ramas de ese vaso (1–5). Cada tramo nuevo empieza con r = 2 mm.</li><li>Modifica los radios directamente debajo de los vasos. La resistencia y los flujos se actualizan automáticamente.</li><li>En flujo constante, fija Pi y Fi; la app calcula Pf. En ΔP constante, fija Pi en el panel y Pf en el cuadro al final de las salidas; Fi se calcula.</li><li>Usa Ajustar o los controles de zoom. Desplaza el diagrama en horizontal o vertical cuando sea grande.</li></ol><p>El bypass discontinuo simboliza regulación externa de la presión y no añade una resistencia al circuito.</p><div class="actions"><button class="accent" data-close="help-modal">Entendido</button></div></dialog>
+<dialog id="install-modal"><h2>Instalar en el dispositivo</h2><p><strong>iPhone:</strong> abre la aplicación en Safari, pulsa Compartir y elige «Añadir a pantalla de inicio» (si no aparece, desplázate por las acciones del menú). Ábrela desde el nuevo icono.</p><p><strong>Windows:</strong> abre la página en Microsoft Edge o Chrome. En Edge utiliza el menú ⋯ → Aplicaciones → Instalar este sitio como aplicación. En Chrome, utiliza el icono de instalación de la barra de direcciones o la opción de instalar del menú.</p><p>La instalación requiere abrir la aplicación desde una dirección HTTPS (o localhost). El HTML descargado también funciona como archivo autónomo, sin instalación. La disponibilidad de instalación y acceso sin conexión depende del navegador.</p><div class="actions"><button class="accent" data-close="install-modal">Cerrar</button></div></dialog>
+<script>
+const Vascular = (() => {
+  const MAX_DEPTH=5, MAX_CHILDREN=5;
+  const fresh=()=>({depth:0,mode:'f',pi:100,fi:5,pf:10,k:111.4,animate:true,nodes:{'1':{r:2,n:1}}});
+  function normalize(s){
+    if (!s || typeof s!=='object' || Array.isArray(s)) throw Error('Circuito no válido.');
+    const d=fresh();
+    function num(v,min,max,fallback,integer=false){return typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max&&(!integer||Number.isInteger(v))?v:fallback}
+    d.depth=num(s.depth,0,MAX_DEPTH,0,true);d.mode=s.mode==='p'?'p':'f';
+    d.pi=num(s.pi,-10000,10000,100);d.fi=num(s.fi,0,10000,5);d.pf=num(s.pf,-10000,10000,10);d.k=num(s.k,0.000001,1e9,111.4);d.animate=s.animate!==false;
+    if(s.nodes&&typeof s.nodes==='object') for(const [id,n] of Object.entries(s.nodes)){
+      if(/^1(?:\.[1-5]){0,5}$/.test(id)&&n&&typeof n==='object')
+        d.nodes[id]={r:num(n.r,0.01,100,2),n:num(n.n,1,MAX_CHILDREN,1,true)};
+    }
+    return d;
+  }
+  function config(s,id){return s.nodes[id]||(s.nodes[id]={r:2,n:1})}
+  function solve(s){
+    const all=[],leaves=[];
+    function make(id,level){
+      const c=config(s,id), node={id,level,r:c.r,n:c.n,R:s.k/c.r**4,children:[]};
+      all.push(node);
+      if(level<s.depth){for(let i=1;i<=c.n;i++)node.children.push(make(id+'.'+i,level+1));}
+      const conductance=node.children.reduce((sum,c)=>sum+1/c.eq,0);
+      node.parallel=conductance?1/conductance:0;node.eq=node.R+node.parallel;
+      if(!node.children.length)leaves.push(node);
+      return node;
+    }
+    const root=make('1',0);
+    const total=s.mode==='f'?s.fi:(s.pi-s.pf)/root.eq;
+    const final=s.mode==='f'?s.pi-total*root.eq:s.pf;
+    function distribute(node,f,p){
+      node.flow=f;node.inlet=p;node.outlet=p-f*node.R;
+      node.speed=f*1e-3/60/(Math.PI*(node.r/1000)**2); // m/s
+      node.children.forEach(c=>distribute(c,f*node.parallel/c.eq,node.outlet));
+    }
+    distribute(root,total,s.pi);
+    return {root,all,leaves,total,final,delta:s.pi-final,eq:root.eq,sum:leaves.reduce((n,x)=>n+x.flow,0)};
+  }
+  function example(n){
+    const s=fresh();
+    if(n===1)return s;
+    s.depth=2;s.nodes['1'].r=3;s.nodes['1.1']={r:2.5,n:1};s.nodes['1.1.1']={r:2,n:1};
+    if(n>=3){s.nodes['1'].n=2;s.nodes['1.2']={r:2.5,n:1};s.nodes['1.2.1']={r:2,n:1};}
+    if(n===4){s.nodes['1.1'].n=3;s.nodes['1.2'].n=2;for(const id of ['1.1.1','1.1.2','1.1.3','1.2.1','1.2.2'])s.nodes[id]={r:1.5,n:1};}
+    return s;
+  }
+  return {fresh,normalize,config,solve,example};
+})();
+if(typeof module!=='undefined')module.exports=Vascular;
+
+</script>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const svgns='http://www.w3.org/2000/svg';
+const formatters=new Map();const fmt=(n,d=3)=>{if(!Number.isFinite(n))return '—';if(n!==0&&(Math.abs(n)<0.001||Math.abs(n)>1e8))return n.toExponential(2).replace('.',',');if(!formatters.has(d))formatters.set(d,new Intl.NumberFormat('es-ES',{maximumFractionDigits:d,minimumFractionDigits:0}));return formatters.get(d).format(n===0?0:n)};
+const editable=n=>String(n).replace('.',',');
+const storageKey='vascular-simulator-v1';
+let state=Vascular.fresh(),cacheEnabled=true;
+try{const saved=localStorage.getItem(storageKey);if(saved)state=Vascular.normalize(JSON.parse(saved))}catch(e){cacheEnabled=false;$('save-state').textContent='El almacenamiento local no está disponible. Exporta el circuito para conservarlo.'}
+let solution, zoom=1, worldW=760, worldH=430, nodeRefs=new Map(), terminalRefs=new Map(), pfRef=null, piRef=null, updateFrame=0;
+function persist(){if(cacheEnabled){try{localStorage.setItem(storageKey,JSON.stringify(state))}catch(e){cacheEnabled=false;$('save-state').textContent='No se ha podido guardar localmente. Usa Exportar.'}}}
+function parse(s){const t=String(s).trim().replace(',','.');return t!==''?Number(t):NaN}
+function validInput(input,min,max,integer=false){const n=parse(input.value);const good=Number.isFinite(n)&&n>=min&&n<=max&&(!integer||Number.isInteger(n));input.setAttribute('aria-invalid',String(!good));input.title=good?'':`Introduce ${integer?'un entero':'un número'} entre ${min} y ${max}.`;return good?n:null}
+function bindNumber(el,min,max,read,write,integer=false){el.addEventListener('input',()=>{let n=validInput(el,min,max,integer);if(n!==null)write(n)});el.addEventListener('change',()=>{let n=validInput(el,min,max,integer);if(n===null){el.value=editable(read());el.setAttribute('aria-invalid','false');el.title=''} });el.addEventListener('keydown',e=>{if(e.key==='Enter')el.blur()})}
+function eltag(tag,props={},text){let el=document.createElement(tag);for(const [k,v] of Object.entries(props)){if(k==='class')el.className=v;else el.setAttribute(k,v)}if(text!==undefined)el.textContent=text;return el}
+function svg(tag,props){let el=document.createElementNS(svgns,tag);for(const [k,v] of Object.entries(props))el.setAttribute(k,v);return el}
+function pos(el,x,y){el.style.left=x+'px';el.style.top=y+'px';return el}
+function linePath(d,props){return svg('path',{d,fill:'none','stroke-linecap':'round','stroke-linejoin':'round',...props})}
+function setZoom(next){zoom=Math.min(1.7,Math.max(0.1,next));$('stage').style.transform=`scale(${zoom})`;$('stage-size').style.width=Math.ceil(worldW*zoom)+'px';$('stage-size').style.height=Math.ceil(worldH*zoom)+'px';$('zoomval').textContent=Math.round(zoom*100)+'%'}
+function fit(){const vw=$('viewport').clientWidth,vh=$('viewport').clientHeight;setZoom(Math.min(1,vw/worldW,vh/worldH));$('viewport').scrollLeft=0;$('viewport').scrollTop=0}
+function syncInputs(){ $('depth').value=state.depth;$('minus').disabled=state.depth===0;$('plus').disabled=state.depth===5;
+ for(const x of document.querySelectorAll('input[name=mode]'))x.checked=x.value===state.mode;
+ $('pi').value=editable(state.pi);$('fi').value=state.mode==='f'?editable(state.fi):fmt(solution?.total??0,4);$('fi').disabled=state.mode==='p';$('animate').checked=state.animate;
+ $('mode-help').textContent=state.mode==='f'?'Fi es fijo. Pf se calcula a partir de la resistencia total.':'Pi y Pf son fijas. Edita Pf al final del circuito; Fi se calcula.';$('reglegend').hidden=state.mode!=='p'}
+function render(){
+ solution=Vascular.solve(state);nodeRefs.clear();terminalRefs.clear();pfRef=null;piRef=null;
+ const root=solution.root, leaves=solution.leaves, all=solution.all;
+ const pitch=166, left=143, step=286, seg=218, top=state.mode==='p'?118:95;
+ worldH=Math.max(410, top+leaves.length*pitch+90);
+ let idx=0;function layout(n){n.x=left+n.level*step;n.endX=n.x+seg;if(n.children.length){n.children.forEach(layout);n.y=(n.children[0].y+n.children[n.children.length-1].y)/2}else{n.y=leaves.length===1?184:top+idx*pitch;idx++}}
+ layout(root);
+ const lastEnd=left+state.depth*step+seg, terminalX=lastEnd+26, bracketX=terminalX+148, pressureX=bracketX+20;
+ worldW=pressureX+148;
+ const vs=$('vessels'),overlay=$('overlays');vs.replaceChildren();overlay.replaceChildren();
+ vs.setAttribute('width',worldW);vs.setAttribute('height',worldH);vs.setAttribute('viewBox',`0 0 ${worldW} ${worldH}`);
+ $('stage').style.width=worldW+'px';$('stage').style.height=worldH+'px';
+ const lines=svg('g',{}),base=svg('g',{}),gloss=svg('g',{}),particles=svg('g',{});vs.append(lines,base,gloss,particles);
+ const y1=leaves[0].y,y2=leaves[leaves.length-1].y,py=(y1+y2)/2;
+ // Common outlet pressure: dashed bracket only, not a physical resistance.
+ if(leaves.length>1)lines.append(linePath(`M${bracketX-10} ${y1} H${bracketX} V${y2} H${bracketX-10} M${bracketX} ${py} H${pressureX-3}`,{stroke:'#8ba1ac','stroke-width':1.5,'stroke-dasharray':'4 5'}));
+ else lines.append(linePath(`M${terminalX+128} ${py} H${pressureX-3}`,{stroke:'#8ba1ac','stroke-width':1.5,'stroke-dasharray':'4 5'}));
+ if(state.mode==='p'){
+   lines.append(linePath(`M85 ${root.y-30} V49 Q85 40 95 40 H${pressureX+52} Q${pressureX+63} 40 ${pressureX+63} 50 V${py-45}`,{stroke:'#729ba9','stroke-width':2,'stroke-dasharray':'7 6'}));
+   overlay.append(pos(eltag('div',{class:'reg-label'},'Regulación externa de ΔP · simbólica'),worldW/2,25));
+ }
+ const pi=pos(eltag('div',{class:'pressure'}),8,root.y);pi.append(eltag('div',{},'Pi'),eltag('strong',{},fmt(state.pi,2)),eltag('span',{class:'unit'},'mmHg'));piRef=pi.children[1];overlay.append(pi);
+ const pf=pos(eltag('div',{class:'pressure'}),pressureX,py);pf.append(eltag('div',{},'Pf'));
+ if(state.mode==='p'){const inp=eltag('input',{type:'text',inputmode:'decimal','aria-label':'Presión final Pf en mmHg',value:editable(state.pf)});pf.append(inp);pfRef=inp;bindNumber(inp,-10000,10000,()=>state.pf,n=>{state.pf=n;queueUpdate()})}else{pfRef=eltag('strong',{},fmt(solution.final,2));pf.append(pfRef)}
+ pf.append(eltag('span',{class:'unit'},'mmHg'));overlay.append(pf);
+ const parentById=new Map(all.map(n=>[n.id,n]));
+ for(const n of all){
+   const parent=n.level?parentById.get(n.id.slice(0,n.id.lastIndexOf('.'))):null;
+   const startX=parent?parent.endX:left-12,startY=parent?parent.y:n.y;
+   let d=parent?`M${startX} ${startY} C${startX+37} ${startY} ${n.x-16} ${n.y} ${n.x+7} ${n.y} H${n.endX}`:`M${startX} ${n.y} H${n.endX}`;
+   let arrow=null;let outer=linePath(d,{stroke:'#65212e'}),mid=linePath(d,{stroke:'#ac3c48'}),light=linePath(d,{stroke:'#df777a'}),highlight=linePath(d,{stroke:'#f9bbb4',opacity:'.85'}),flow=linePath(d,{stroke:'#fff7ed',opacity:'.85',class:'particles','stroke-width':'3'});
+   base.append(outer,mid);gloss.append(light,highlight);particles.append(flow);
+   const card=pos(eltag('div',{class:'node-card'}),n.x+24,n.y+27);const name=eltag('div',{class:'id'},'r'+n.id);
+   const lab=eltag('label',{class:'rad'},'Radio');const r=eltag('input',{type:'text',inputmode:'decimal',value:editable(n.r),'aria-label':'Radio r'+n.id+' (mm)'});
+   lab.append(r,eltag('span',{class:'unit'},'mm'));const resistance=eltag('div',{class:'res'});card.append(name,lab,resistance);overlay.append(card);
+   bindNumber(r,.01,100,()=>Vascular.config(state,n.id).r,v=>{Vascular.config(state,n.id).r=v;queueUpdate()});
+   if(n.children.length){
+     const br=pos(eltag('label',{class:'branch'}),n.endX,n.y);br.append(eltag('span',{class:'branch-label'},'Hijos'));
+     const input=eltag('input',{type:'text',inputmode:'numeric',value:n.n,'aria-label':'Número de hijos de vaso '+n.id});br.append(input);overlay.append(br);
+     // Commit on blur or Enter to avoid losing the active field while typing.
+     input.addEventListener('input',()=>validInput(input,1,5,true));input.addEventListener('change',()=>{const v=validInput(input,1,5,true);if(v===null){input.value=Vascular.config(state,n.id).n;input.setAttribute('aria-invalid','false');return}if(v!==Vascular.config(state,n.id).n){Vascular.config(state,n.id).n=v;prune();render();persist()}});input.addEventListener('keydown',e=>{if(e.key==='Enter')input.blur()})
+   }else{
+     lines.append(linePath(`M${n.endX+3} ${n.y} H${terminalX-4}`,{stroke:'#859ba5','stroke-width':1.8}));arrow=svg('path',{d:`M${terminalX-10} ${n.y-4} L${terminalX-4} ${n.y} L${terminalX-10} ${n.y+4}`,stroke:'#859ba5','stroke-width':1.7,fill:'none','stroke-linecap':'round'});lines.append(arrow);
+     const t=pos(eltag('div',{class:'terminal'}),terminalX,n.y);const value=eltag('div',{class:'val'});t.append(eltag('div',{class:'tag'},'F'+n.id),value,eltag('div',{class:'unit'},'L/min'));overlay.append(t);terminalRefs.set(n.id,value);
+   }
+   nodeRefs.set(n.id,{r,resistance,outer,mid,light,highlight,flow,arrow});
+ }
+ setZoom(zoom);syncInputs();updateResults(false);
+}
+function setWidth(el,w,offset=0){el.setAttribute('stroke-width',w);el.setAttribute('transform',offset?`translate(0 ${offset})`:'')}
+function updateResults(recalc=true){
+ if(recalc)solution=Vascular.solve(state);
+ $('rt').textContent=fmt(solution.eq);$('total').textContent=fmt(solution.total);$('final').textContent=fmt(solution.final,2);$('delta').textContent=fmt(solution.delta,2);
+ $('count').textContent=`${solution.all.length} ${solution.all.length===1?'tramo':'tramos'} · ${solution.leaves.length} ${solution.leaves.length===1?'salida':'salidas'} · Σ F salidas = ${fmt(solution.sum,4)} L/min`;
+ if(state.mode==='p')$('fi').value=fmt(solution.total,4);
+ if(state.mode==='f'&&pfRef)pfRef.textContent=fmt(solution.final,2);if(piRef)piRef.textContent=fmt(state.pi,2);
+ for(const n of solution.all){const ref=nodeRefs.get(n.id);if(!ref)continue;
+   const rtext=`R${n.id} = ${fmt(n.R)}`;ref.resistance.textContent=rtext;ref.resistance.title=rtext+' mmHg·min/L';
+   const width=Math.max(6,Math.min(46,n.r*12));setWidth(ref.outer,width+2);setWidth(ref.mid,width);setWidth(ref.light,width*.54,-width*.14);setWidth(ref.highlight,Math.max(1,width*.11),-width*.33);
+   ref.flow.classList.toggle('still',Math.abs(n.flow)<1e-10);
+   ref.flow.style.setProperty('--duration',Math.min(5,Math.max(.25,2/(.2+Math.sqrt(Math.abs(n.speed)))))+'s');ref.flow.style.setProperty('--direction',n.flow<0?'reverse':'normal');
+   if(ref.arrow){ref.arrow.setAttribute('transform',n.flow<0?`translate(${2*(n.endX+17)} 0) scale(-1 1)`:''); ref.arrow.style.opacity=n.flow===0?'0':'1';}if(terminalRefs.has(n.id))terminalRefs.get(n.id).textContent=fmt(n.flow,4);
+ }
+ $('stage').classList.toggle('paused',!state.animate||solution.all.length>500);
+ const notes=[];
+ if(solution.final<0)notes.push('Pf es negativa: resultado matemático del modelo, no una presión final fisiológica normal.');
+ if(solution.total<0)notes.push('El gradiente de presión produce flujo inverso (Pf > Pi).');
+ if(state.animate&&solution.all.length>500)notes.push('Animación pausada en circuitos de más de 500 vasos para mantener la fluidez.');
+ if(solution.total===0)notes.push('Flujo nulo.');
+ const notice=$('notice');notice.textContent=notes.join(' ');notice.classList.toggle('on',notes.length>0);
+ persist();
+}
+function queueUpdate(){if(updateFrame)return;updateFrame=requestAnimationFrame(()=>{updateFrame=0;updateResults()})}
+function prune(){const active=new Set(Vascular.solve(state).all.map(n=>n.id));for(const id of Object.keys(state.nodes))if(!active.has(id))delete state.nodes[id];}
+function setDepth(n){if(state.depth!==n){state.depth=n;prune();render();persist();if(worldW>$('viewport').clientWidth) $('viewport').scrollLeft=0}else syncInputs()}
+$('minus').onclick=()=>setDepth(Math.max(0,state.depth-1));$('plus').onclick=()=>setDepth(Math.min(5,state.depth+1));
+$('depth').addEventListener('change',()=>{const v=validInput($('depth'),0,5,true);if(v===null){$('depth').value=state.depth;$('depth').setAttribute('aria-invalid','false')}else setDepth(v)});$('depth').addEventListener('keydown',e=>{if(e.key==='Enter')$('depth').blur()});
+document.querySelectorAll('input[name=mode]').forEach(x=>x.onchange=()=>{if(!x.checked)return;state.mode=x.value;render();persist()});
+bindNumber($('pi'),-10000,10000,()=>state.pi,n=>{state.pi=n;queueUpdate()});bindNumber($('fi'),0,10000,()=>state.fi,n=>{state.fi=n;queueUpdate()});
+$('animate').onchange=()=>{state.animate=$('animate').checked;updateResults(false)};
+$('zoomin').onclick=()=>setZoom(zoom*1.2);$('zoomout').onclick=()=>setZoom(zoom/1.2);$('fit').onclick=fit;
+document.querySelectorAll('[data-example]').forEach(btn=>btn.onclick=()=>{const keep={k:state.k,animate:state.animate};state=Vascular.example(Number(btn.dataset.example));Object.assign(state,keep);zoom=1;render();fit();persist()});
+$('reset').onclick=()=>{if(confirm('¿Restablecer el circuito a un único vaso y los valores iniciales?')){state=Vascular.fresh();zoom=1;render();fit();persist()}};
+$('save').onclick=()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=eltag('a',{href:url,download:'circuito-vascular.json'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)};
+$('load').onclick=()=>$('file').click();$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const raw=JSON.parse(await f.text());if(!raw||typeof raw.depth!=='number'||typeof raw.nodes!=='object')throw Error('Formato no reconocido');state=Vascular.normalize(raw);zoom=1;render();fit()}catch(e){alert('No se pudo importar el archivo: '+e.message)}finally{$('file').value=''}};
+$('settings').onclick=()=>{$('k').value=editable(state.k);$('k-error').textContent='';$('settings-modal').showModal()};$('k-default').onclick=()=>{$('k').value='111,4';$('k-error').textContent='';$('k').removeAttribute('aria-invalid')};
+$('k-done').onclick=()=>{const n=validInput($('k'),.000001,1e9);if(n===null){$('k-error').textContent='K debe ser un valor positivo entre 0,000001 y 1.000.000.000.';return}state.k=n;$('settings-modal').close();updateResults()};
+$('help').onclick=()=>$('help-modal').showModal();document.querySelectorAll('[data-close]').forEach(btn=>btn.onclick=()=>$(btn.dataset.close).close());
+let installPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
+$('install').onclick=async()=>{if(installPrompt){await installPrompt.prompt();await installPrompt.userChoice;installPrompt=null}else $('install-modal').showModal()};
+if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+render();if(window.innerWidth<850){setZoom(1)}else if(worldW>$('viewport').clientWidth){fit()}
+})();
+</script>
+</body>
+</html>

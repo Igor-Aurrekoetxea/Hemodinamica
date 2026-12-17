@@ -1,0 +1,52 @@
+SIMULADOR HEMODINÁMICO
+=====================
+
+Esta aplicación web progresiva (PWA) simula resistencias, presión y flujo
+en un árbol vascular. No utiliza servidores de cálculo ni dependencias
+externas. Los datos del circuito se guardan en el navegador; se pueden
+exportar e importar en JSON.
+
+WINDOWS — USO SIN INSTALACIÓN
+Descarga Simulador_Hemodinamico.html (archivo autónomo) y ábrelo con
+Microsoft Edge o Chrome. También puedes abrir index.html del ZIP, una vez
+extraído; el cálculo no requiere Internet. En modo archivo no hay PWA.
+
+WINDOWS — INSTALACIÓN COMO PWA
+  1. Extrae TODOS los archivos en una misma carpeta.
+  2. Si tienes Python 3 instalado, ejecuta INICIAR_WINDOWS.cmd.
+     Se inicia un servidor exclusivamente en 127.0.0.1:8765 y se abre
+     http://127.0.0.1:8765/ en el navegador. Si se indica un conflicto de
+     puerto, cierra la aplicación que lo esté usando y vuelve a intentar.
+     Alternativa manual: abre un terminal en esta carpeta y ejecuta:
+       python -m http.server 8765 --bind 127.0.0.1
+     Abre http://127.0.0.1:8765/ en Edge o Chrome.
+  3. En Edge: menú ... > Aplicaciones > Instalar este sitio como aplicación.
+     En Chrome: icono de instalación en la barra de direcciones o menú.
+  4. Abre la instalación y espera que termine la primera carga. Después
+     se puede cerrar el servidor para probar el modo sin conexión.
+     El almacenamiento sin conexión depende del navegador.
+
+IPHONE — INSTALACIÓN COMO PWA
+  1. Aloja index.html, manifest.webmanifest, sw.js, icon-192.png e
+     icon-512.png en una misma carpeta de un servidor HTTPS. No es
+     necesario modificar el código ni utilizar una base de datos.
+  2. Abre la dirección HTTPS de la aplicación con Safari.
+  3. Compartir > Añadir a pantalla de inicio.
+  4. Abre el icono. Espera la carga inicial antes de probar sin conexión.
+     La instalación no es un binario IPA de la App Store. Safari puede
+     liberar las cachés si el dispositivo necesita espacio.
+
+MODELO
+R = K/r^4, K = 111,4 por defecto (ajustable). r en mm,
+R en mmHg·min/L, presión en mmHg y flujo en L/min.
+0 a 5 niveles; 1 a 5 hijos por punto; todos los terminales
+comparten la presión Pf. La representación discontinua de regulación
+de presión no se incluye como otra rama en los cálculos.
+Los valores no fisiológicos son posibles matemáticamente. No constituye
+un modelo clínico ni reproduce la complejidad real del flujo sanguíneo.
+
+Los cuatro botones de ejemplo reproducen la estructura de las figuras.
+Las ramificaciones y los niveles se aplican al salir del campo o pulsar
+Intro. Los radios y las presiones se actualizan con valores válidos.
+La animación es esquemática; se pausa automáticamente en árboles mayores
+de 500 vasos. Usa el zoom y desplaza el lienzo para explorar circuitos.
